@@ -2,16 +2,15 @@
   <div class="home">
     <section class="hero-panel">
       <div class="hero-copy">
-        <h1>RuoYi-Vue-Plus 控制台</h1>
+        <span class="hero-badge">Fzshuai-Weblog</span>
+        <h1>博客内容管理工作台</h1>
         <p>
-          企业级后台管理系统 重写 RuoYi-Vue 所有功能 集成 Sa-Token、Mybatis-Plus、WarmFlow、SpringDoc、Hutool、OSS
-          等组件
+          文章、分类、标签、评论、留言、说说、相册与站点配置一站式管理，基于 Spring Boot 4 与 Vue 3
+          构建的现代化博客后台。
         </p>
         <div class="hero-actions">
-          <el-button type="primary" @click="goTarget('https://gitee.com/dromara/RuoYi-Vue-Plus')">查看源码</el-button>
-          <el-button plain @click="goTarget('https://plus-doc.dromara.org/#/ruoyi-vue-plus/changlog')">
-            更新日志
-          </el-button>
+          <el-button type="primary" @click="goTarget('/blog/article')">文章管理</el-button>
+          <el-button plain @click="goTarget('/blog/comment')">评论审核</el-button>
         </div>
       </div>
     </section>
@@ -20,7 +19,8 @@
       <section class="section-card">
         <div class="section-head">
           <div>
-            <h2>项目矩阵</h2>
+            <p class="section-kicker">Blog Modules</p>
+            <h2>博客模块</h2>
           </div>
         </div>
         <div class="product-list">
@@ -36,10 +36,7 @@
               <el-tag v-for="tag in product.tags" :key="tag" effect="plain">{{ tag }}</el-tag>
             </div>
             <div class="product-actions">
-              <el-button type="primary" plain @click="goTarget(product.primaryUrl)">
-                {{ product.primaryLabel }}
-              </el-button>
-              <el-button plain @click="goTarget(product.secondaryUrl)">{{ product.secondaryLabel }}</el-button>
+              <el-button type="primary" plain @click="goTarget(product.path)">{{ product.action }}</el-button>
             </div>
           </article>
         </div>
@@ -48,7 +45,8 @@
       <section class="section-card capability-card">
         <div class="section-head">
           <div>
-            <h2>能力地图</h2>
+            <p class="section-kicker">Tech Stack</p>
+            <h2>技术栈</h2>
           </div>
         </div>
         <div class="capability-groups">
@@ -65,46 +63,48 @@
 </template>
 
 <script setup name="Index" lang="ts">
+const router = useRouter();
+
 const products = [
   {
-    name: 'RuoYi-Vue-Plus',
-    version: 'v6.1.0',
-    summary: '面向分布式集群场景的后台管理系统，保持现有业务接口与权限逻辑，适合先完成前端壳升级。',
-    tags: ['Vue 3', 'Element Plus', 'Spring Boot', 'Sa-Token'],
-    primaryLabel: '访问 GitHub',
-    primaryUrl: 'https://github.com/dromara/RuoYi-Vue-Plus',
-    secondaryLabel: '查看更新日志',
-    secondaryUrl: 'https://plus-doc.dromara.org/#/ruoyi-vue-plus/changlog'
+    name: '内容管理',
+    version: 'Content',
+    summary: '文章发布、分类与标签维护，支持 Markdown 编辑、置顶、草稿与加密文章。',
+    tags: ['文章', '分类', '标签'],
+    path: '/blog/article',
+    action: '进入模块'
   },
   {
-    name: 'RuoYi-Cloud-Plus',
-    version: 'v6.1.0',
-    summary: '微服务通用权限管理系统，适合更复杂的服务治理场景，也可以沿用同样的前端升级思路。',
-    tags: ['Spring Cloud', 'Gateway', 'Nacos', 'Dubbo'],
-    primaryLabel: '访问 GitHub',
-    primaryUrl: 'https://github.com/dromara/RuoYi-Cloud-Plus',
-    secondaryLabel: '查看更新日志',
-    secondaryUrl: 'https://plus-doc.dromara.org/#/ruoyi-cloud-plus/changlog'
+    name: '互动运营',
+    version: 'Engagement',
+    summary: '评论审核、留言管理与说说动态，维护读者互动与内容氛围。',
+    tags: ['评论', '留言', '说说'],
+    path: '/blog/comment',
+    action: '进入模块'
+  },
+  {
+    name: '站点配置',
+    version: 'Site',
+    summary: '友人链接、相册、照片、自定义页面与网站配置，统一维护站点信息。',
+    tags: ['友链', '相册', '页面', '配置'],
+    path: '/blog/websiteConfig',
+    action: '进入模块'
   }
 ];
 
 const capabilityGroups = [
   {
-    title: '后端基建',
-    items: ['Spring Boot / Spring Cloud', 'Sa-Token 认证与权限', 'MySQL / Redis', '代码生成器']
+    title: '后端',
+    items: ['Spring Boot 4 / JDK 21', 'Sa-Token 认证与权限', 'MyBatis-Plus / Redis', 'MapStruct Plus']
   },
   {
-    title: '平台能力',
-    items: ['动态菜单与按钮权限', '监控、日志、在线用户', '任务调度与工作流', '文件存储与多云适配']
-  },
-  {
-    title: '前端方向',
-    items: ['UI 卡片化', '主题与布局统一', '通用页面容器规范化', '企业化布局']
+    title: '前端',
+    items: ['Vue 3 / TypeScript', 'Element Plus / Vite', '动态菜单与按钮权限', '多主题与深浅色布局']
   }
 ];
 
 const goTarget = (url: string) => {
-  window.open(url, '__blank');
+  router.push(url);
 };
 </script>
 

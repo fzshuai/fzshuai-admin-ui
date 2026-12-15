@@ -2,12 +2,12 @@
   "$schema": "https://json.schemastore.org/package",
   "name": "fzshuai-admin-ui",
   "version": "4.0.0",
-  "description": "RuoYi-Vue-Plus后台管理系统",
+  "description": "Fzshuai-Weblog 后台管理系统 UI 工程",
   "license": "MIT",
-  "author": "LionLi",
+  "author": "fzshuai",
   "repository": {
     "type": "git",
-    "url": "https://gitee.com/JavaLionLi/plus-ui.git"
+    "url": "https://gitee.com/fu-zhanshuai/fzshuai-admin-ui"
   },
   "type": "module",
   "scripts": {

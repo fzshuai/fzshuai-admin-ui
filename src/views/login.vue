@@ -2,12 +2,12 @@
   <div class="login">
     <div class="login-shell">
       <section class="login-brand">
-        <span class="brand-pill">Plus UI Workspace</span>
-        <h1 class="brand-title">企业级后台管理系统</h1>
+        <span class="brand-pill">Fzshuai-Weblog Workspace</span>
+        <h1 class="brand-title">博客内容管理工作台</h1>
         <p class="brand-desc">
-          真正面向企业级的应用框架 组件化 模块化 轻耦合 高扩展 针对企业痛点 业界一流技术栈
+          面向博客运营的一站式管理后台 文章 分类 标签 评论 留言 说说 相册 站点配置 统一管理
           <br />
-          重写 RuoYi-Vue 所有功能 集成 Sa-Token、Mybatis-Plus、WarmFlow、SpringDoc、Hutool、OSS 定期同步。
+          基于 Spring Boot 4 与 Vue 3 构建 集成 Sa-Token、MyBatis-Plus、MapStruct Plus、OSS 等组件。
         </p>
         <div class="brand-highlights">
           <span v-for="item in highlights" :key="item" class="highlight-chip">{{ item }}</span>
@@ -23,7 +23,7 @@
       <el-form ref="loginRef" :model="loginForm" :rules="loginRules" class="login-form">
         <div class="title-box">
           <div>
-            <p class="eyebrow">Workspace Sign In</p>
+            <p class="eyebrow">Blog Admin Sign In</p>
             <h3 class="title">{{ title }}</h3>
             <p class="subtitle">使用当前账号体系登录到业务工作台。</p>
           </div>
@@ -108,7 +108,7 @@
     </div>
 
     <div class="el-login-footer">
-      <span>Copyright © 2018-{{ currentYear }} 疯狂的狮子Li All Rights Reserved.</span>
+      <span>Copyright © 2023-{{ currentYear }} Fzshuai-Weblog All Rights Reserved.</span>
     </div>
   </div>
 </template>
@@ -125,11 +125,11 @@ import { useUserStore } from '@/store/modules/user';
 const title = import.meta.env.VITE_APP_TITLE;
 const currentYear = new Date().getFullYear();
 const quickStats = [
-  { label: '细粒度权限管理', value: '动态权限控制' },
-  { label: '主流技术栈', value: '全栈技术集成' },
-  { label: 'UI样式', value: '卡片式' }
+  { label: '内容管理', value: '文章 · 分类 · 标签' },
+  { label: '互动运营', value: '评论 · 留言 · 说说' },
+  { label: '站点配置', value: '相册 · 页面 · 配置' }
 ];
-const highlights = ['技术栈全面升级', '动态菜单', '多主题布局', '深浅色主题'];
+const highlights = ['内容管理', '互动运营', '多主题布局', '深浅色主题'];
 const userStore = useUserStore();
 const router = useRouter();
 const { t } = useI18n();
