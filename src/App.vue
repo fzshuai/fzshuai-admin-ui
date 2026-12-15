@@ -1,28 +1,20 @@
 <template>
-  <div id="app">
+  <el-config-provider :locale="appStore.locale" :size="appStore.size">
     <router-view />
-    <theme-picker />
-  </div>
+  </el-config-provider>
 </template>
 
-<script>
-import ThemePicker from "@/components/ThemePicker";
+<script setup lang="ts">
+import { useAppStore } from '@/store/modules/app';
+import { useSettingsStore } from '@/store/modules/settings';
+import { handleThemeStyle } from '@/utils/theme';
 
-export default {
-  name: "App",
-  components: { ThemePicker },
-    metaInfo() {
-        return {
-            title: this.$store.state.settings.dynamicTitle && this.$store.state.settings.title,
-            titleTemplate: title => {
-                return title ? `${title} - ${process.env.VUE_APP_TITLE}` : process.env.VUE_APP_TITLE
-            }
-        }
-    }
-};
+const appStore = useAppStore();
+
+onMounted(() => {
+  nextTick(() => {
+    // 初始化主题样式
+    handleThemeStyle(useSettingsStore().theme);
+  });
+});
 </script>
-<style scoped>
-#app .theme-picker {
-  display: none;
-}
-</style>

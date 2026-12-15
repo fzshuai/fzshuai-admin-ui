@@ -1,61 +1,50 @@
 <template>
-  <div v-if="isExternal" :style="styleExternalIcon" class="svg-external-icon svg-icon" v-on="$listeners" />
-  <svg v-else :class="svgClass" aria-hidden="true" v-on="$listeners">
-    <use :xlink:href="iconName" />
+  <Icon v-if="isIconify" :icon="normalizedIcon" :class="svgClass" :style="iconStyle" aria-hidden="true" />
+  <svg v-else :class="svgClass" aria-hidden="true" :style="iconStyle">
+    <use :xlink:href="iconName" :fill="color" />
   </svg>
 </template>
 
-<script>
-import { isExternal } from '@/utils/validate'
+<script setup lang="ts">
+import { Icon } from '@iconify/vue';
+import { propTypes } from '@/utils/propTypes';
 
-export default {
-  name: 'SvgIcon',
-  props: {
-    iconClass: {
-      type: String,
-      required: true
-    },
-    className: {
-      type: String,
-      default: ''
-    }
-  },
-  computed: {
-    isExternal() {
-      return isExternal(this.iconClass)
-    },
-    iconName() {
-      return `#icon-${this.iconClass}`
-    },
-    svgClass() {
-      if (this.className) {
-        return 'svg-icon ' + this.className
-      } else {
-        return 'svg-icon'
-      }
-    },
-    styleExternalIcon() {
-      return {
-        mask: `url(${this.iconClass}) no-repeat 50% 50%`,
-        '-webkit-mask': `url(${this.iconClass}) no-repeat 50% 50%`
-      }
-    }
+const props = defineProps({
+  iconClass: propTypes.string.isRequired,
+  className: propTypes.string.def(''),
+  color: propTypes.string.def(''),
+  size: propTypes.string.def('')
+});
+const normalizedIcon = computed(() => props.iconClass?.replace(/^i-/, ''));
+const isIconify = computed(() => normalizedIcon.value?.includes(':'));
+const iconName = computed(() => `#icon-${normalizedIcon.value}`);
+const svgClass = computed(() => {
+  if (props.className) {
+    return `svg-icon ${props.className}`;
   }
-}
+  return 'svg-icon';
+});
+const iconStyle = computed(() => ({
+  color: props.color || undefined,
+  fontSize: props.size || undefined
+}));
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
+.sub-el-icon,
+.nav-icon {
+  display: inline-block;
+  font-size: 15px;
+  margin-right: 12px;
+  position: relative;
+}
+
 .svg-icon {
   width: 1em;
   height: 1em;
-  vertical-align: -0.15em;
+  position: relative;
   fill: currentColor;
-  overflow: hidden;
-}
-
-.svg-external-icon {
-  background-color: currentColor;
-  mask-size: cover!important;
-  display: inline-block;
+  vertical-align: -2px;
+  flex-shrink: 0;
 }
 </style>

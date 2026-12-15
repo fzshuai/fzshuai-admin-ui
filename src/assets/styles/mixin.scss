@@ -1,14 +1,16 @@
+// 清除浮动（嵌套用）
 @mixin clearfix {
   &:after {
-    content: "";
+    content: '';
     display: table;
     clear: both;
   }
 }
 
+// WebKit 滚动条配色（用于可滚动容器）
 @mixin scrollBar {
   &::-webkit-scrollbar-track-piece {
-    background: #d3dce6;
+    background: var(--app-surface-border);
   }
 
   &::-webkit-scrollbar {
@@ -16,23 +18,26 @@
   }
 
   &::-webkit-scrollbar-thumb {
-    background: #99a9bf;
+    background: var(--app-text-muted);
     border-radius: 20px;
   }
 }
 
+// 铺满父级的相对定位层
 @mixin relative {
   position: relative;
   width: 100%;
   height: 100%;
 }
 
+// 百分比宽度水平居中块
 @mixin pct($pct) {
   width: #{$pct};
   position: relative;
   margin: 0 auto;
 }
 
+// CSS 三角箭头（极少用，保留兼容）
 @mixin triangle($width, $height, $color, $direction) {
   $width: $width/2;
   $color-border-style: $height solid $color;
@@ -44,21 +49,15 @@
     border-bottom: $color-border-style;
     border-left: $transparent-border-style;
     border-right: $transparent-border-style;
-  }
-
-  @else if $direction==right {
+  } @else if $direction==right {
     border-left: $color-border-style;
     border-top: $transparent-border-style;
     border-bottom: $transparent-border-style;
-  }
-
-  @else if $direction==down {
+  } @else if $direction==down {
     border-top: $color-border-style;
     border-left: $transparent-border-style;
     border-right: $transparent-border-style;
-  }
-
-  @else if $direction==left {
+  } @else if $direction==left {
     border-right: $color-border-style;
     border-top: $transparent-border-style;
     border-bottom: $transparent-border-style;
