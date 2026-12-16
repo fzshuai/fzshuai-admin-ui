@@ -25,7 +25,9 @@ export function uploadOss(data: FormData): AxiosPromise<OssUploadVO> {
   return request({
     url: '/resource/oss/upload',
     method: 'post',
-    data
+    data,
+    // FormData 序列化后无法区分文件内容，多文件并发上传会被前端重复提交守卫误拦
+    headers: { repeatSubmit: false }
   });
 }
 

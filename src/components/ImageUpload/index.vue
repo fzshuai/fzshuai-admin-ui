@@ -45,8 +45,8 @@
 
 <script setup lang="ts">
 import { compressAccurately } from 'image-conversion';
-import { listByIds, delOss } from '@/api/system/oss';
 import type { OssVO, SysOssExt } from '@/api/system/oss/types';
+import { listByIds, delOss } from '@/api/system/oss';
 import modal from '@/plugins/modal';
 import { propTypes } from '@/utils/propTypes';
 import { globalHeaders } from '@/utils/request';
@@ -96,12 +96,15 @@ const showTip = computed(() => props.isShowTip && (props.fileType || props.fileS
 
 const imageUploadRef = ref<ElUploadInstance>();
 
+/** 是否为 ossId 或逗号分隔的 ossId 列表，否则视为历史数据中的 URL */
+const isOssIds = (val: unknown) => /^\d+(,\d+)*$/.test(String(val));
+
 // 上传附加数据（ossExt 扩展属性）
 const uploadData = computed(() => {
   if (!props.ossExt) return {};
   return {
     ossExt: JSON.stringify(props.ossExt)
-  }
+  };
 });
 
 // 监听 fileType 变化，更新 fileAccept
@@ -115,9 +118,12 @@ watch(
       let list: OssVO[] = [];
       if (Array.isArray(val)) {
         list = val as OssVO[];
-      } else {
+      } else if (isOssIds(val)) {
         const res = await listByIds(val);
         list = res.data;
+      } else {
+        // 兼容历史数据直接存储 URL 的情况（如 3.X 遗留的网站配置头像），按 URL 直接回显
+        list = String(val).split(',').filter(Boolean) as unknown as OssVO[];
       }
       // 然后将数组转为对象数组
       fileList.value = list.map(item => {
@@ -210,7 +216,9 @@ const handleDelete = (file: UploadFile): boolean => {
   const findex = fileList.value.map(f => f.name).indexOf(file.name);
   if (findex > -1 && uploadList.value.length === number.value) {
     const ossId = fileList.value[findex].ossId;
-    delOss(ossId);
+    if (ossId) {
+      delOss(ossId);
+    }
     fileList.value.splice(findex, 1);
     emit('update:modelValue', listToString(fileList.value));
     return false;
@@ -248,6 +256,8 @@ const listToString = (list: any[], separator?: string) => {
   for (const i in list) {
     if (undefined !== list[i].ossId && list[i].url.indexOf('blob:') !== 0) {
       strs += list[i].ossId + separator;
+    } else if (list[i].url && list[i].url.indexOf('blob:') !== 0) {
+      strs += list[i].url + separator;
     }
   }
   return strs != '' ? strs.substring(0, strs.length - 1) : '';
