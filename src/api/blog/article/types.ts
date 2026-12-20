@@ -32,6 +32,10 @@ export interface ArticleVO {
    */
   articleCoverUrl: string;
   /**
+   * 是否自定义封面 0否 1是（为 1 时 articleCover 为 ossId）
+   */
+  isCustomCover: number;
+  /**
    * 标题
    */
   articleTitle: string;
@@ -90,6 +94,10 @@ export interface ArticleForm extends BaseEntity {
    * 文章缩略图（ossId）
    */
   articleCover?: string;
+  /**
+   * 是否自定义封面 0否 1是（articleCover 为 ossId 时传 1，否则传 0）
+   */
+  isCustomCover?: number;
   /**
    * 标题
    */

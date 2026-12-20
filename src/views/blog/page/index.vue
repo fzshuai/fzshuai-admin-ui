@@ -154,6 +154,7 @@ import { useSearchReset } from '@/hooks/form/useSearchReset';
 import { useSearchToggle } from '@/hooks/form/useSearchToggle';
 import { useTableSelection } from '@/hooks/table/useTableSelection';
 import modal from '@/plugins/modal';
+import { isOssIds } from '@/utils/ossContent';
 import { download as requestDownload } from '@/utils/request';
 
 const pageList = ref<BlogPageVO[]>([]);
@@ -248,7 +249,12 @@ const submitForm = () => {
   pageFormRef.value?.validate(async (valid: boolean) => {
     if (!valid) return;
     buttonLoading.value = true;
-    const payload: BlogPageForm = { ...form.value, pageCover: form.value.pageCover || defaultPageCover };
+    // 未上传封面时仍写入默认图片路径；isCustomCover 标记是否为自定义上传的 OSS 封面（为 0 时后端跳过 OSS 翻译，前台用默认封面兜底）
+    const payload: BlogPageForm = {
+      ...form.value,
+      pageCover: form.value.pageCover || defaultPageCover,
+      isCustomCover: isOssIds(form.value.pageCover) ? 1 : 0
+    };
     const request = payload.pageId ? updatePage(payload) : addPage(payload);
     await request.finally(() => (buttonLoading.value = false));
     modal.msgSuccess(form.value.pageId ? '修改成功' : '新增成功');

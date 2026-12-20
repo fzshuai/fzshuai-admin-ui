@@ -12,9 +12,17 @@ export interface AlbumVO {
    */
   albumDesc: string;
   /**
-   * 相册封面（url）
+   * 相册封面（url，未上传自定义封面时为默认图片路径）
    */
   albumCover: string;
+  /**
+   * 相册封面 URL（仅自定义封面返回，非自定义封面为 null，列表展示用默认封面兜底）
+   */
+  albumCoverUrl: string;
+  /**
+   * 是否自定义封面 0否 1是
+   */
+  isCustomCover: number;
   /**
    * 相册内照片数量
    */
@@ -39,9 +47,13 @@ export interface AlbumForm extends BaseEntity {
    */
   albumDesc?: string;
   /**
-   * 相册封面（url）
+   * 相册封面（url，未上传自定义封面时传默认图片路径）
    */
   albumCover?: string;
+  /**
+   * 是否自定义封面 0否 1是（albumCover 为用户上传的 url 时传 1，否则传 0）
+   */
+  isCustomCover?: number;
   /**
    * 是否删除 0否 1是
    */

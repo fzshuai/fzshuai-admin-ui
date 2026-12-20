@@ -49,6 +49,7 @@ import defaultArticleCover from '@/assets/images/default/photo.jpg';
 import { useLoading } from '@/hooks/async/useLoading';
 import { useFormDialog } from '@/hooks/dialog/useFormDialog';
 import modal from '@/plugins/modal';
+import { isOssIds } from '@/utils/ossContent';
 import ArticleMetaForm from '../components/ArticleMetaForm.vue';
 
 const route = useRoute();
@@ -142,7 +143,12 @@ const submitForm = () => {
   articleFormRef.value?.validate(async (valid: boolean) => {
     if (!valid) return;
     buttonLoading.value = true;
-    const payload: ArticleForm = { ...form.value, articleCover: form.value.articleCover || defaultArticleCover };
+    // 未上传封面时仍写入默认图片路径；isCustomCover 标记是否为自定义上传的 OSS 封面（为 0 时后端跳过 OSS 翻译，前台用默认封面兜底）
+    const payload: ArticleForm = {
+      ...form.value,
+      articleCover: form.value.articleCover || defaultArticleCover,
+      isCustomCover: isOssIds(form.value.articleCover) ? 1 : 0
+    };
     const request = payload.articleId ? updateArticle(payload) : addArticle(payload);
     await request.finally(() => (buttonLoading.value = false));
     modal.msgSuccess(form.value.articleId ? '修改成功' : '发布成功');

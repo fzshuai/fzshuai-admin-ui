@@ -51,7 +51,7 @@
               <span>{{ item.photoCount }}</span>
               <el-icon v-if="item.status === 2"><Lock /></el-icon>
             </div>
-            <el-image fit="cover" :src="item.albumCover || defaultAlbumCover" class="album-cover" />
+            <el-image fit="cover" :src="item.albumCoverUrl || defaultAlbumCover" class="album-cover" />
             <div class="album-name">{{ item.albumName }}</div>
           </div>
         </el-col>
@@ -218,7 +218,12 @@ const submitForm = () => {
   albumFormRef.value?.validate(async (valid: boolean) => {
     if (!valid) return;
     buttonLoading.value = true;
-    const payload: AlbumForm = { ...form.value, albumCover: form.value.albumCover || defaultAlbumCover };
+    // 未上传封面时仍写入默认图片路径；isCustomCover 标记是否为用户真正上传的封面（为 0 时前台用默认封面兜底）
+    const payload: AlbumForm = {
+      ...form.value,
+      albumCover: form.value.albumCover || defaultAlbumCover,
+      isCustomCover: form.value.albumCover && form.value.albumCover !== defaultAlbumCover ? 1 : 0
+    };
     const request = payload.albumId ? updateAlbum(payload) : addAlbum(payload);
     await request.finally(() => (buttonLoading.value = false));
     modal.msgSuccess(form.value.albumId ? '修改成功' : '新增成功');

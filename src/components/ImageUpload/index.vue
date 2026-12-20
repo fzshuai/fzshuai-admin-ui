@@ -50,6 +50,7 @@ import { listByIds, delOss } from '@/api/system/oss';
 import modal from '@/plugins/modal';
 import { propTypes } from '@/utils/propTypes';
 import { globalHeaders } from '@/utils/request';
+import { isOssIds } from '@/utils/ossContent';
 
 const props = defineProps({
   modelValue: {
@@ -96,8 +97,6 @@ const showTip = computed(() => props.isShowTip && (props.fileType || props.fileS
 
 const imageUploadRef = ref<ElUploadInstance>();
 
-/** 是否为 ossId 或逗号分隔的 ossId 列表，否则视为历史数据中的 URL */
-const isOssIds = (val: unknown) => /^\d+(,\d+)*$/.test(String(val));
 
 // 上传附加数据（ossExt 扩展属性）
 const uploadData = computed(() => {
