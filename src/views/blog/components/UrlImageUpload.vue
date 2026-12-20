@@ -123,41 +123,58 @@ const handleRemove = (index: number) => {
 
 <style scoped lang="scss">
 .url-image-upload {
-  display: inline-flex;
-  flex-wrap: wrap;
+  display: flex;
+  flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
+  width: 100%;
 
   &__trigger {
-    :deep(.el-upload) {
+    width: 100%;
+
+    &.el-upload {
+      display: flex;
+      align-items: center;
+      justify-content: center;
       width: 100px;
       height: 100px;
       border: 1px dashed var(--el-border-color);
       border-radius: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       cursor: pointer;
+      transition: border-color var(--el-transition-duration);
 
       &:hover {
         border-color: var(--el-color-primary);
       }
+
+      &.is-drag {
+        display: block;
+        width: 100%;
+        height: auto;
+        border: 0;
+      }
+    }
+
+    :deep(.el-upload-dragger) {
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 360px;
+      padding: 0;
     }
   }
 
   &__hide {
-    :deep(.el-upload) {
+    &.el-upload {
       display: none;
     }
   }
 
   &__drag {
-    width: 360px;
-    height: 180px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    width: 100%;
+    height: 180px;
   }
 
   &__icon {
@@ -200,8 +217,9 @@ const handleRemove = (index: number) => {
   }
 
   &__tip {
-    width: 100%;
+    margin: 0;
     font-size: 12px;
+    line-height: 20px;
     color: var(--el-text-color-secondary);
   }
 }

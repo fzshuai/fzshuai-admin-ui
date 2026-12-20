@@ -51,7 +51,7 @@
               <span>{{ item.photoCount }}</span>
               <el-icon v-if="item.status === 2"><Lock /></el-icon>
             </div>
-            <el-image fit="cover" :src="item.albumCover" class="album-cover" />
+            <el-image fit="cover" :src="item.albumCover || defaultAlbumCover" class="album-cover" />
             <div class="album-name">{{ item.albumName }}</div>
           </div>
         </el-col>
@@ -81,7 +81,7 @@
             v-model="form.albumCover"
             :limit="1"
             drag
-            tip="支持 png/jpg/jpeg/gif/webp，大小不超过 5MB"
+            tip="支持 png/jpg/jpeg/gif/webp，大小不超过 5MB；不上传时将使用默认封面"
           />
         </el-form-item>
         <el-form-item label="发布形式" prop="status">
@@ -104,6 +104,7 @@
 <script setup name="Album" lang="ts">
 import type { AlbumForm, AlbumQuery, AlbumVO } from '@/api/blog/album/types';
 import { listAlbum, getAlbum, delAlbum, addAlbum, updateAlbum } from '@/api/blog/album';
+import defaultAlbumCover from '@/assets/images/default/photo.jpg';
 import { useLoading } from '@/hooks/async/useLoading';
 import { useFormDialog } from '@/hooks/dialog/useFormDialog';
 import modal from '@/plugins/modal';
@@ -139,7 +140,6 @@ const data = reactive<PageData<AlbumForm, AlbumQuery>>({
   rules: {
     albumName: [{ required: true, message: '相册名称不能为空', trigger: 'blur' }],
     albumDesc: [{ required: true, message: '相册描述不能为空', trigger: 'blur' }],
-    albumCover: [{ required: true, message: '相册封面不能为空', trigger: 'change' }],
     status: [{ required: true, message: '发布形式不能为空', trigger: 'change' }]
   }
 });
@@ -218,7 +218,8 @@ const submitForm = () => {
   albumFormRef.value?.validate(async (valid: boolean) => {
     if (!valid) return;
     buttonLoading.value = true;
-    const request = form.value.albumId ? updateAlbum(form.value) : addAlbum(form.value);
+    const payload: AlbumForm = { ...form.value, albumCover: form.value.albumCover || defaultAlbumCover };
+    const request = payload.albumId ? updateAlbum(payload) : addAlbum(payload);
     await request.finally(() => (buttonLoading.value = false));
     modal.msgSuccess(form.value.albumId ? '修改成功' : '新增成功');
     closeDialog();

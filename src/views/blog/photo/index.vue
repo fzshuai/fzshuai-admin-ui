@@ -59,8 +59,8 @@
       <div v-if="albumInfo.albumId" class="album-info">
         <el-image
           fit="cover"
-          :src="albumInfo.albumCover"
-          :preview-src-list="[albumInfo.albumCover]"
+          :src="albumInfo.albumCover || defaultAlbumCover"
+          :preview-src-list="[albumInfo.albumCover || defaultAlbumCover]"
           preview-teleported
           class="album-cover"
         />
@@ -108,7 +108,14 @@
                   preview-teleported
                   class="photo-img"
                   @click.stop
-                />
+                >
+                  <template #error>
+                    <div class="photo-img-placeholder">
+                      <el-icon><picture-filled /></el-icon>
+                      <span>暂无图片</span>
+                    </div>
+                  </template>
+                </el-image>
                 <div class="photo-name">{{ item.photoName }}</div>
               </div>
             </el-checkbox>
@@ -180,7 +187,7 @@
       <el-radio-group v-else v-model="targetAlbumId" class="album-radio-group">
         <el-radio v-for="item in otherAlbums" :key="item.albumId" :value="item.albumId" class="album-radio">
           <div class="album-radio-item">
-            <el-image fit="cover" :src="item.albumCover" class="album-radio-cover" />
+            <el-image fit="cover" :src="item.albumCover || defaultAlbumCover" class="album-radio-cover" />
             <span>{{ item.albumName }}</span>
           </div>
         </el-radio>
@@ -202,6 +209,7 @@ import type { AlbumVO } from '@/api/blog/album/types';
 import type { PhotoForm, PhotoQuery, PhotoVO } from '@/api/blog/photo/types';
 import { listAlbum, getAlbum } from '@/api/blog/album';
 import { listPhoto, updatePhoto, addPhoto, updatePhotoAlbum, delPhoto } from '@/api/blog/photo';
+import defaultAlbumCover from '@/assets/images/default/photo.jpg';
 import { useLoading } from '@/hooks/async/useLoading';
 import { useDialogState } from '@/hooks/dialog/useDialogState';
 import modal from '@/plugins/modal';
@@ -262,7 +270,7 @@ const currentAlbumId = computed(() => {
 });
 
 /** 预览图片列表 */
-const photoSrcList = computed(() => photoList.value.map(item => item.photoSrc));
+const photoSrcList = computed(() => photoList.value.map(item => item.photoSrc).filter(Boolean));
 
 /** 除当前相册外的其他相册 */
 const otherAlbums = computed(() =>
@@ -506,14 +514,19 @@ onMounted(() => {
 }
 
 .photo-checkbox {
+  display: flex;
+  height: auto;
   width: 100%;
   margin: 0 0 10px;
+  align-items: flex-start;
+  white-space: normal;
 
   :deep(.el-checkbox__label) {
     display: block;
     width: 100%;
     min-width: 0;
     padding-left: 0;
+    line-height: normal;
   }
 
   :deep(.el-checkbox__input) {
@@ -529,6 +542,7 @@ onMounted(() => {
   border-radius: 6px;
   overflow: hidden;
   background: var(--el-fill-color-dark);
+  line-height: normal;
 }
 
 .photo-img {
@@ -537,9 +551,26 @@ onMounted(() => {
   aspect-ratio: 1 / 1;
 }
 
+.photo-img-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  font-size: 13px;
+  color: var(--el-text-color-placeholder);
+
+  .el-icon {
+    font-size: 32px;
+  }
+}
+
 .photo-name {
   padding: 6px 8px;
   font-size: 13px;
+  line-height: 20px;
   text-align: center;
   overflow: hidden;
   text-overflow: ellipsis;
