@@ -84,7 +84,7 @@
         <el-table-column label="页面标签" align="center" prop="pageLabel" width="140" />
         <el-table-column label="页面封面" align="center" prop="pageCover" min-width="320">
           <template #default="scope">
-            <image-preview :src="scope.row.pageCoverUrl" :width="300" :height="150" />
+            <image-preview :src="scope.row.pageCoverUrl || defaultPageCover" :width="300" :height="150" />
           </template>
         </el-table-column>
         <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -131,6 +131,7 @@
         </el-form-item>
         <el-form-item label="页面封面" prop="pageCover">
           <image-upload v-model="form.pageCover" :limit="1" />
+          <div class="cover-tip">未上传时将使用默认封面</div>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -146,6 +147,7 @@
 <script setup name="Page" lang="ts">
 import type { BlogPageForm, BlogPageQuery, BlogPageVO } from '@/api/blog/page/types';
 import { listPage, getPage, delPage, addPage, updatePage } from '@/api/blog/page';
+import defaultPageCover from '@/assets/images/default/photo.jpg';
 import { useLoading } from '@/hooks/async/useLoading';
 import { useFormDialog } from '@/hooks/dialog/useFormDialog';
 import { useSearchReset } from '@/hooks/form/useSearchReset';
@@ -179,8 +181,7 @@ const data = reactive<PageData<BlogPageForm, BlogPageQuery>>({
   },
   rules: {
     pageName: [{ required: true, message: '页面名不能为空', trigger: 'blur' }],
-    pageLabel: [{ required: true, message: '页面标签不能为空', trigger: 'blur' }],
-    pageCover: [{ required: true, message: '页面封面不能为空', trigger: 'change' }]
+    pageLabel: [{ required: true, message: '页面标签不能为空', trigger: 'blur' }]
   }
 });
 
@@ -247,7 +248,8 @@ const submitForm = () => {
   pageFormRef.value?.validate(async (valid: boolean) => {
     if (!valid) return;
     buttonLoading.value = true;
-    const request = form.value.pageId ? updatePage(form.value) : addPage(form.value);
+    const payload: BlogPageForm = { ...form.value, pageCover: form.value.pageCover || defaultPageCover };
+    const request = payload.pageId ? updatePage(payload) : addPage(payload);
     await request.finally(() => (buttonLoading.value = false));
     modal.msgSuccess(form.value.pageId ? '修改成功' : '新增成功');
     closeDialog();
@@ -279,3 +281,13 @@ onMounted(() => {
   getList();
 });
 </script>
+
+<style scoped lang="scss">
+.cover-tip {
+  width: 100%;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--el-text-color-secondary);
+}
+</style>
