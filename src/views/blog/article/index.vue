@@ -86,7 +86,7 @@
         <el-table-column label="标题" align="center" prop="articleTitle" min-width="160" show-overflow-tooltip />
         <el-table-column label="缩略图" align="center" prop="articleCover" width="190">
           <template #default="scope">
-            <image-preview :src="scope.row.articleCoverUrl" :width="160" :height="90" />
+            <image-preview :src="scope.row.articleCoverUrl || defaultArticleCover" :width="160" :height="90" />
           </template>
         </el-table-column>
         <el-table-column label="分类" align="center" prop="categoryName" width="110">
@@ -161,6 +161,7 @@
 <script setup name="Article" lang="ts">
 import type { ArticleForm, ArticleQuery, ArticleVO } from '@/api/blog/article/types';
 import { listArticle, getArticle, delArticle, addArticle, updateArticle } from '@/api/blog/article';
+import defaultArticleCover from '@/assets/images/default/photo.jpg';
 import { useLoading } from '@/hooks/async/useLoading';
 import { useFormDialog } from '@/hooks/dialog/useFormDialog';
 import { useSearchReset } from '@/hooks/form/useSearchReset';
@@ -208,7 +209,6 @@ const data = reactive<PageData<ArticleForm, ArticleQuery>>({
     status: undefined
   },
   rules: {
-    articleCover: [{ required: true, message: '文章缩略图不能为空', trigger: 'change' }],
     articleTitle: [{ required: true, message: '标题不能为空', trigger: 'blur' }],
     type: [{ required: true, message: '文章类型不能为空', trigger: 'change' }],
     status: [{ required: true, message: '文章状态不能为空', trigger: 'change' }]
@@ -282,12 +282,9 @@ const handleUpdate = async (row?: Partial<ArticleVO>) => {
 const submitForm = () => {
   articleFormRef.value?.validate(async (valid: boolean) => {
     if (!valid) return;
-    if (!form.value.categoryId && !form.value.categoryName) {
-      modal.msgError('文章分类不能为空');
-      return;
-    }
     buttonLoading.value = true;
-    const request = form.value.articleId ? updateArticle(form.value) : addArticle(form.value);
+    const payload: ArticleForm = { ...form.value, articleCover: form.value.articleCover || defaultArticleCover };
+    const request = payload.articleId ? updateArticle(payload) : addArticle(payload);
     await request.finally(() => (buttonLoading.value = false));
     modal.msgSuccess(form.value.articleId ? '修改成功' : '新增成功');
     closeDialog();
@@ -315,7 +312,18 @@ const handleExport = () => {
   );
 };
 
+// 首次挂载与 keep-alive 首次激活会同时触发，避免重复查询
+let isFirstActivation = true;
+
 onMounted(() => {
+  getList();
+});
+
+onActivated(() => {
+  if (isFirstActivation) {
+    isFirstActivation = false;
+    return;
+  }
   getList();
 });
 </script>

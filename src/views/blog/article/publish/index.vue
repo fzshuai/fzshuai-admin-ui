@@ -45,6 +45,7 @@ import 'md-editor-v3/lib/style.css';
 import type { ArticleForm } from '@/api/blog/article/types';
 import { getArticle, addArticle, updateArticle } from '@/api/blog/article';
 import { uploadOss } from '@/api/system/oss';
+import defaultArticleCover from '@/assets/images/default/photo.jpg';
 import { useLoading } from '@/hooks/async/useLoading';
 import { useFormDialog } from '@/hooks/dialog/useFormDialog';
 import modal from '@/plugins/modal';
@@ -83,7 +84,6 @@ const data = reactive<PageData<ArticleForm, PageQuery>>({
     pageSize: 10
   },
   rules: {
-    articleCover: [{ required: true, message: '文章缩略图不能为空', trigger: 'change' }],
     articleTitle: [{ required: true, message: '标题不能为空', trigger: 'blur' }],
     type: [{ required: true, message: '文章类型不能为空', trigger: 'change' }],
     status: [{ required: true, message: '文章状态不能为空', trigger: 'change' }]
@@ -141,12 +141,9 @@ const cancel = () => {
 const submitForm = () => {
   articleFormRef.value?.validate(async (valid: boolean) => {
     if (!valid) return;
-    if (!form.value.categoryId && !form.value.categoryName) {
-      modal.msgError('文章分类不能为空');
-      return;
-    }
     buttonLoading.value = true;
-    const request = form.value.articleId ? updateArticle(form.value) : addArticle(form.value);
+    const payload: ArticleForm = { ...form.value, articleCover: form.value.articleCover || defaultArticleCover };
+    const request = payload.articleId ? updateArticle(payload) : addArticle(payload);
     await request.finally(() => (buttonLoading.value = false));
     modal.msgSuccess(form.value.articleId ? '修改成功' : '发布成功');
     closeDialog();

@@ -2,6 +2,7 @@ import type * as ep from 'element-plus';
 declare global {
   type ElTagType = 'primary' | 'success' | 'info' | 'warning' | 'danger';
   type ElFormInstance = ep.FormInstance;
+  type ElFormItemInstance = InstanceType<typeof ep.ElFormItem>;
   type ElTableInstance = ep.TableInstance;
   type ElUploadInstance = ep.UploadInstance;
   type ElScrollbarInstance = ep.ScrollbarInstance;

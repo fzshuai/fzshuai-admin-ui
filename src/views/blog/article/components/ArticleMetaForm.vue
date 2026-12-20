@@ -1,6 +1,6 @@
 <template>
   <div class="article-meta-form">
-    <el-form-item label="文章分类">
+    <el-form-item ref="categoryItemRef" label="文章分类" prop="categoryName" :rules="categoryRules">
       <el-tag v-if="form.categoryName" type="success" closable class="meta-tag" @close="removeCategory">
         {{ form.categoryName }}
       </el-tag>
@@ -30,7 +30,7 @@
       </el-popover>
     </el-form-item>
 
-    <el-form-item label="文章标签">
+    <el-form-item ref="tagItemRef" label="文章标签" prop="tagNameList" :rules="tagRules">
       <el-tag
         v-for="(item, index) in form.tagNameList"
         :key="item + index"
@@ -72,8 +72,9 @@
       </el-popover>
     </el-form-item>
 
-    <el-form-item label="文章图片" prop="articleCover">
+    <el-form-item label="文章封面" prop="articleCover">
       <image-upload v-model="form.articleCover" :limit="1" />
+      <div class="cover-tip">未上传时将使用默认封面</div>
     </el-form-item>
     <el-form-item label="标题" prop="articleTitle">
       <el-input v-model="form.articleTitle" placeholder="请输入标题" />
@@ -99,6 +100,7 @@
 </template>
 
 <script setup lang="ts">
+import type { FormItemRule } from 'element-plus';
 import type { ArticleForm } from '@/api/blog/article/types';
 import type { CategoryVO } from '@/api/blog/category/types';
 import type { TagVO } from '@/api/blog/tag/types';
@@ -109,6 +111,11 @@ import { useDict } from '@/utils/dict';
 const props = defineProps<{
   form: ArticleForm;
 }>();
+
+const categoryItemRef = ref<ElFormItemInstance>();
+const tagItemRef = ref<ElFormItemInstance>();
+const categoryRules: FormItemRule[] = [{ required: true, message: '文章分类不能为空', trigger: 'change' }];
+const tagRules: FormItemRule[] = [{ type: 'array', required: true, message: '文章标签不能为空', trigger: 'change' }];
 
 const { article_type, article_status } = toRefs<any>(useDict('article_type', 'article_status'));
 
@@ -137,14 +144,26 @@ const searchTags = (queryString: string, cb: (items: TagVO[]) => void) => {
 
 const queryName = (queryString: string) => (queryString.trim() === '' ? undefined : queryString.trim());
 
+/** 分类变更后即时校验必填 */
+const validateCategoryField = () => {
+  categoryItemRef.value?.validate('change', () => {});
+};
+
+/** 标签变更后即时校验必填 */
+const validateTagField = () => {
+  tagItemRef.value?.validate('change', () => {});
+};
+
 const removeCategory = () => {
   props.form.categoryId = undefined;
   props.form.categoryName = undefined;
+  validateCategoryField();
 };
 
 const selectCategory = (item: CategoryVO) => {
   props.form.categoryId = item.categoryId;
   props.form.categoryName = item.categoryName;
+  validateCategoryField();
 };
 
 const handleSelectCategory = (item: CategoryVO) => {
@@ -162,6 +181,7 @@ const saveCategory = () => {
     props.form.categoryName = name;
   }
   categoryKeyword.value = '';
+  validateCategoryField();
 };
 
 const isTagSelected = (tagName: string) => {
@@ -171,10 +191,12 @@ const isTagSelected = (tagName: string) => {
 const addTag = (tagName: string) => {
   if (!tagName || isTagSelected(tagName)) return;
   props.form.tagNameList = [...(props.form.tagNameList ?? []), tagName];
+  validateTagField();
 };
 
 const removeTag = (tagName: string) => {
   props.form.tagNameList = (props.form.tagNameList ?? []).filter(item => item !== tagName);
+  validateTagField();
 };
 
 const handleSelectTag = (item: TagVO) => {
@@ -201,6 +223,14 @@ onMounted(() => {
 
 .meta-tag {
   margin-right: 8px;
+}
+
+.cover-tip {
+  width: 100%;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--el-text-color-secondary);
 }
 
 .popover-title {
